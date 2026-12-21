@@ -79,7 +79,7 @@ async function createPost(req, res, next) {
     }
 
     const text = typeof req.body.text === 'string' ? req.body.text.trim() : '';
-    const isDemo = process.env.DEMO_MODE === 'true';
+    const isDemo = demoStore.isDemoMode();
     let image = '';
 
     if (req.file) {
@@ -155,7 +155,7 @@ async function getPosts(req, res, next) {
     const authorId = (req.query.author || '').trim();
     const onlyImages = req.query.onlyImages === 'true';
 
-    if (process.env.DEMO_MODE === 'true') {
+    if (demoStore.isDemoMode()) {
       const result = demoStore.getPosts({
         page,
         limit,
@@ -260,7 +260,7 @@ async function getPosts(req, res, next) {
  */
 async function getPostById(req, res, next) {
   try {
-    if (process.env.DEMO_MODE === 'true') {
+    if (demoStore.isDemoMode()) {
       const demoPost = demoStore.findPostById(req.params.id);
       if (!demoPost) {
         return res.status(404).json({ success: false, message: 'Post not found.' });
@@ -301,7 +301,7 @@ async function getPostById(req, res, next) {
  */
 async function deletePost(req, res, next) {
   try {
-    if (process.env.DEMO_MODE === 'true') {
+    if (demoStore.isDemoMode()) {
       const demoPost = demoStore.findPostById(req.params.id);
       if (!demoPost) {
         return res.status(404).json({ success: false, message: 'Post not found.' });
@@ -353,7 +353,7 @@ async function deletePost(req, res, next) {
  */
 async function toggleLike(req, res, next) {
   try {
-    if (process.env.DEMO_MODE === 'true') {
+    if (demoStore.isDemoMode()) {
       const formatted = demoStore.toggleLike(req.params.id, req.user._id);
       if (!formatted) {
         return res.status(404).json({ success: false, message: 'Post not found.' });
@@ -418,7 +418,7 @@ async function addComment(req, res, next) {
       return res.status(400).json({ success: false, message: errors.array()[0].msg });
     }
 
-    if (process.env.DEMO_MODE === 'true') {
+    if (demoStore.isDemoMode()) {
       const result = demoStore.addComment(req.params.id, req.user._id, req.body.text.trim());
       if (!result) {
         return res.status(404).json({ success: false, message: 'Post not found.' });
@@ -474,7 +474,7 @@ async function addComment(req, res, next) {
  */
 async function getComments(req, res, next) {
   try {
-    if (process.env.DEMO_MODE === 'true') {
+    if (demoStore.isDemoMode()) {
       const demoPost = demoStore.findPostById(req.params.id);
       if (!demoPost) {
         return res.status(404).json({ success: false, message: 'Post not found.' });
@@ -528,7 +528,7 @@ async function updatePost(req, res, next) {
 
     const nextText = typeof req.body.text === 'string' ? req.body.text.trim() : '';
 
-    if (process.env.DEMO_MODE === 'true') {
+    if (demoStore.isDemoMode()) {
       const demoPost = demoStore.findPostById(req.params.id);
       if (!demoPost) {
         return res.status(404).json({ success: false, message: 'Post not found.' });
@@ -598,7 +598,7 @@ async function getHighlights(req, res, next) {
   try {
     const currentUserId = req.user ? req.user._id : null;
 
-    if (process.env.DEMO_MODE === 'true') {
+    if (demoStore.isDemoMode()) {
       return res.status(200).json({
         success: true,
         message: 'Social highlights fetched successfully',
@@ -737,7 +737,7 @@ async function deleteComment(req, res, next) {
   try {
     const { id: postId, commentId } = req.params;
 
-    if (process.env.DEMO_MODE === 'true') {
+    if (demoStore.isDemoMode()) {
       const result = demoStore.deleteComment(postId, commentId, req.user._id);
       if (result.status !== 200) {
         return res.status(result.status).json({ success: false, message: result.message });

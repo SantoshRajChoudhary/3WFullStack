@@ -52,11 +52,20 @@ app.use(errorHandler);
 const PORT = process.env.PORT || 5000;
 
 async function startServer() {
-  if (process.env.DEMO_MODE === 'true') {
+  if (demoStore.isDemoMode()) {
+    process.env.DEMO_MODE = 'true';
     await demoStore.seedDemoData();
     console.log('[DEMO MODE] Running without MongoDB (in-memory store active).');
   } else {
-    await connectDB();
+    try {
+      await connectDB();
+    } catch (error) {
+      console.warn(
+        `MongoDB connection failed (${error.message}). Falling back to Demo Mode.`
+      );
+      process.env.DEMO_MODE = 'true';
+      await demoStore.seedDemoData();
+    }
   }
 
   app.listen(PORT, () => {

@@ -1,6 +1,18 @@
 const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
 
+function isDemoMode() {
+  if (process.env.DEMO_MODE === 'true') return true;
+  const uri = (process.env.MONGO_URI || '').trim();
+  return (
+    !uri ||
+    uri.includes('<username>') ||
+    uri.includes('<password>') ||
+    uri.includes('<cluster>') ||
+    uri.includes('cluster0.xxxx.mongodb.net')
+  );
+}
+
 const users = [];
 const posts = [];
 let seeded = false;
@@ -392,6 +404,7 @@ function deleteComment(postId, commentId, currentUserId) {
 }
 
 module.exports = {
+  isDemoMode,
   seedDemoData,
   findUserByEmail,
   findUserById,

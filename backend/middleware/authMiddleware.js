@@ -3,7 +3,7 @@ const User = require('../models/User');
 const demoStore = require('../utils/demoStore');
 
 async function findAuthenticatedUser(id) {
-  if (process.env.DEMO_MODE === 'true') {
+  if (demoStore.isDemoMode()) {
     return demoStore.findUserById(id);
   }
   return User.findById(id);
@@ -30,7 +30,10 @@ async function protect(req, res, next) {
       });
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const secret =
+      process.env.JWT_SECRET ||
+      (demoStore.isDemoMode() ? '3w-social-demo-jwt-secret' : '');
+    const decoded = jwt.verify(token, secret);
     const user = await findAuthenticatedUser(decoded.id);
     if (!user) {
       return res.status(401).json({
@@ -62,7 +65,10 @@ async function optionalAuth(req, res, next) {
     const token = authHeader.slice(7).trim();
     if (!token) return next();
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const secret =
+      process.env.JWT_SECRET ||
+      (demoStore.isDemoMode() ? '3w-social-demo-jwt-secret' : '');
+    const decoded = jwt.verify(token, secret);
     const user = await findAuthenticatedUser(decoded.id);
     if (user) {
       req.user = user;

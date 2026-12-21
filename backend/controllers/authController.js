@@ -38,7 +38,7 @@ async function signup(req, res, next) {
     const name = (req.body.name || req.body.fullName || '').trim();
     const email = (req.body.email || '').trim().toLowerCase();
     const password = req.body.password;
-    const isDemo = process.env.DEMO_MODE === 'true';
+    const isDemo = demoStore.isDemoMode();
 
     const existingUser = isDemo
       ? demoStore.findUserByEmail(email)
@@ -103,7 +103,7 @@ async function login(req, res, next) {
 
     const email = (req.body.email || '').trim().toLowerCase();
     const password = req.body.password;
-    const isDemo = process.env.DEMO_MODE === 'true';
+    const isDemo = demoStore.isDemoMode();
 
     const user = isDemo
       ? demoStore.findUserByEmail(email)
@@ -162,7 +162,7 @@ async function updateProfile(req, res, next) {
       return res.status(400).json({ success: false, message: validationMsg });
     }
 
-    const isDemo = process.env.DEMO_MODE === 'true';
+    const isDemo = demoStore.isDemoMode();
     const nextName =
       typeof req.body.name === 'string' && req.body.name.trim()
         ? req.body.name.trim()
